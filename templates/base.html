@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title|default:"Log in" }} | IBIT</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+:root{--navy:#0F294A;--gold:#C59B27}body{background:#F8FAFC;color:#1e293b}
+.navy{background:var(--navy)!important}h1{color:var(--navy);font-size:1.5rem;font-weight:700}
+.card{border:1px solid #e2e8f0;box-shadow:0 1px 3px #0f294a12;border-radius:.8rem}
+.btn-primary{--bs-btn-bg:var(--navy);--bs-btn-border-color:var(--navy);--bs-btn-hover-bg:#1a3f6e;--bs-btn-hover-border-color:#1a3f6e;--bs-btn-active-bg:#1a3f6e;--bs-btn-disabled-bg:var(--navy)}
+.side{width:250px}.side .nav-link{color:#cbd5e1;border-radius:.5rem}.side .nav-link.active{background:#ffffff1a;color:#fff;box-shadow:inset 3px 0 var(--gold)}
+.logo{background:#fff;border-radius:.6rem;padding:.3rem .5rem;display:inline-block;color:var(--navy);font-weight:800}.logo img{max-height:64px;max-width:160px;display:block}
+@media(min-width:992px){.side{position:fixed;inset:0 auto 0 0}.wrap{margin-left:250px}}
+.steps{display:flex;overflow-x:auto}.step{flex:1;min-width:110px;text-align:center;font-size:.85rem;border-top:3px solid #e2e8f0;padding-top:.5rem}
+.step i{font-size:1.6rem;color:#cbd5e1;display:block}.done{border-color:#198754}.done i{color:#198754}.now{border-color:#0d6efd}.now i{color:#0d6efd;animation:pulse 1.5s infinite}
+.warn{border-color:#d97706}.warn i{color:#d97706}.bad{border-color:#dc3545}.bad i{color:#dc3545}@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.now i{animation:none}}.type:has(:checked){border:2px solid var(--navy);background:#eef2f8}
+</style></head><body>
+{% if user.is_authenticated %}
+<nav class="side offcanvas-lg offcanvas-start navy text-white" id="side" tabindex="-1">
+<div class="d-flex flex-column h-100 w-100 p-3">
+<div class="d-flex justify-content-between mb-3">{% include "logo.html" %}<button class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#side" aria-label="Close menu"></button></div>
+<ul class="nav nav-pills flex-column gap-1">{% for url, icon, label in menu %}<li><a class="nav-link {% if url == active %}active{% endif %}" href="{{ url }}"><i class="bi bi-{{ icon }} me-2"></i>{{ label }}</a></li>{% endfor %}</ul>
+<div class="mt-auto border-top border-secondary pt-3"><div class="fw-semibold">{{ user.get_full_name|default:user.username }}</div>
+<div class="small mb-2" style="color:var(--gold)">{% if user.portal == "staff" %}{{ user.get_designation_display }}{% else %}{{ user.portal|title }}{% endif %}</div>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-light w-100"><i class="bi bi-box-arrow-right me-1"></i>Log out</button></form></div></div></nav>
+<div class="wrap"><div class="container-fluid p-3 p-lg-4" style="max-width:1150px">
+<button class="btn btn-primary d-lg-none mb-3" data-bs-toggle="offcanvas" data-bs-target="#side"><i class="bi bi-list"></i> Menu</button>
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li><li class="breadcrumb-item active">{{ title }}</li></ol></nav>
+{% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show" role="alert">{{ m }}<button class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}
+{% block body %}{% endblock %}</div></div>
+{% else %}{% block guest %}<div class="container py-5">{% for m in messages %}<p>{{ m }}</p>{% endfor %}</div>{% endblock %}{% endif %}
+<div class="modal fade" id="ask" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title">Please confirm</h5><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body" id="askText"></div>
+<div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Go back</button><button class="btn btn-primary" id="askYes">Yes, continue</button></div></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener("submit", e => {
+  const b = e.submitter, f = e.target;
+  if (!b || !b.dataset.confirm || f.dataset.ok) return;
+  e.preventDefault();
+  const m = bootstrap.Modal.getOrCreateInstance("#ask");
+  document.getElementById("askText").textContent = b.dataset.confirm;
+  document.getElementById("askYes").onclick = () => { f.dataset.ok = 1; m.hide(); f.requestSubmit(b); };
+  m.show();
+});
+</script></body></html>

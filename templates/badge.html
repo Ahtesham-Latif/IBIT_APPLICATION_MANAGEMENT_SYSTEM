@@ -1,0 +1,1 @@
+<span class="badge rounded-pill text-bg-{% if s == "Approved" or s == "Completed" %}success{% elif s == "Returned" or s == "Pending Payment" %}warning{% elif s == "Disapproved" %}danger{% elif s == "Cancelled" %}secondary{% else %}primary{% endif %}">{{ s }}</span>

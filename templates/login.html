@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block guest %}<div class="row g-0 min-vh-100">
+<div class="col-lg-6 navy text-white p-5 d-flex flex-column justify-content-center" style="border-right:6px solid var(--gold)">
+<div>{% include "logo.html" %}</div><h2 class="display-6 fw-bold mt-4">Application Management System</h2>
+<p class="lead">Institute of Business &amp; Information Technology<br>University of the Punjab, Lahore</p></div>
+<div class="col-lg-6 d-flex align-items-center justify-content-center p-4"><div style="width:100%;max-width:430px">
+<h1>Log in</h1><form method="post">{% csrf_token %}{% if form.errors %}<div class="alert alert-danger">Wrong username or password.</div>{% endif %}
+<label class="form-label" for="u">Username</label><input class="form-control mb-3" id="u" name="username" value="{{ form.data.username|default:'' }}" required>
+<label class="form-label" for="p">Password</label><input class="form-control mb-3" id="p" type="password" name="password" required>
+<button class="btn btn-primary w-100">Log in</button></form>
+<p class="small text-muted mt-3">Accounts are issued by the IBIT administrator. Contact the office if you cannot log in.</p>
+</div></div></div>{% endblock %}
