@@ -2,7 +2,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "local-development-only"   # change before putting online
 DEBUG = True                            # set False before putting online
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1" , ".app.github.dev"]
 INSTALLED_APPS = [f"django.contrib.{a}" for a in
     ["admin", "auth", "contenttypes", "sessions", "messages", "staticfiles"]] + ["portal"]
 MIDDLEWARE = [

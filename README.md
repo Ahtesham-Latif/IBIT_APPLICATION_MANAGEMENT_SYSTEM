@@ -16,3 +16,6 @@ student, ps, record, scc, coordinator, faculty, admin
 
 Not included: saving drafts, email notifications.
 Before putting online: change SECRET_KEY, set DEBUG=False.
+
+Admins can use **Workflow test matrix** to review each application type's flow
+steps and manually mark steps tested after the automated flow tests pass.
