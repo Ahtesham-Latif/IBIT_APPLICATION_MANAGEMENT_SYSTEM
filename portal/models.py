@@ -35,6 +35,7 @@ class WorkflowStep(models.Model):
     type = models.ForeignKey(ApplicationType, models.CASCADE, related_name="steps")
     order = models.PositiveIntegerField()
     designation = models.CharField(max_length=5, choices=User.DESIGNATIONS)
+    tested = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["order"]

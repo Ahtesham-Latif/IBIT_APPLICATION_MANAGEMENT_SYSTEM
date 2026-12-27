@@ -6,7 +6,8 @@ MENU = {
     "staff": [("office_home", "grid", "Dashboard"), ("pending", "inbox", "Pending approvals"),
               ("monitor", "table", "All applications")],
     "admin": [("manage_home", "grid", "Overview"), ("monitor", "table", "All applications"),
-              ("types", "diagram-3", "Types and workflow"), ("users", "people", "Users")],
+              ("types", "diagram-3", "Types and workflow"),
+              ("workflow_tests", "check2-square", "Workflow test matrix"), ("users", "people", "Users")],
 }
 
 

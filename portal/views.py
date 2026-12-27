@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import ApplicationForm, EditUserForm, NewUserForm, SlipForm, TypeForm
-from .models import Application as A, ApplicationType, User
+from .models import Application as A, ApplicationType, User, WorkflowStep
 
 DEMO = [("student", "Student"), ("ps", "PS to Director"), ("record", "Record Officer"), ("scc", "SCC"),
         ("coordinator", "Program Coordinator"), ("faculty", "Faculty Coordinator"), ("admin", "Admin")]
@@ -215,6 +215,31 @@ def file(request, pk, kind):
 def types(request):
     return render(request, "manage.html", {"title": "Application types",
         "types": ApplicationType.objects.prefetch_related("steps")})
+
+
+@only("admin")
+def workflow_tests(request):
+    types = list(ApplicationType.objects.prefetch_related("steps").order_by("name"))
+    steps = [step for kind in types for step in kind.steps.all()]
+    if request.method == "POST":
+        checked = set(request.POST.getlist("tested_steps"))
+        step_ids = {str(step.pk) for step in steps}
+        if checked - step_ids:
+            messages.error(request, "Invalid workflow step.")
+            return redirect("workflow_tests")
+        for step in steps:
+            step.tested = str(step.pk) in checked
+        WorkflowStep.objects.bulk_update(steps, ["tested"])
+        messages.success(request, "Workflow test statuses updated.")
+        return redirect("workflow_tests")
+    max_steps = max((len(kind.steps.all()) for kind in types), default=0)
+    rows = [{
+        "type": kind,
+        "steps": [*kind.steps.all(), *([None] * (max_steps - len(kind.steps.all())))],
+    } for kind in types]
+    return render(request, "workflow_tests.html", {
+        "title": "Workflow test matrix", "rows": rows, "flow_columns": range(1, max_steps + 1),
+        "column_count": max_steps + 1})
 
 
 @only("admin")

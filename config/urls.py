@@ -16,6 +16,7 @@ urlpatterns = [
     path("office/applications/", v.monitor, name="monitor"),
     path("manage/", v.manage_home, name="manage_home"),
     path("manage/types/", v.types, name="types"),
+    path("manage/workflow-tests/", v.workflow_tests, name="workflow_tests"),
     path("manage/types/new/", v.type_form, name="new_type"),
     path("manage/types/<int:pk>/", v.type_form, name="edit_type"),
     path("manage/users/", v.users, name="users"),
